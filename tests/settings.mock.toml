@@ -1,0 +1,113 @@
+# Dry-run settings: mock helper + mock model, separate derived dir. Used by tests/test_e2e.py
+# FCR harness settings. Everything that affects results lives here (secrets go in .env).
+# Changing any value changes the settings hash recorded in each run manifest.
+
+[data]
+hf_repo = "Rui4416/AVerImaTeC"
+revision = "7e77fb26a1ba86159ff5ba27b59f373b450d6fd0"   # pinned dataset commit
+files = ["train.json", "val.json", "images.zip"]
+splits = ["train", "val"]       # test split is not released with labels
+raw_dir = "data/raw"
+derived_dir = "data/derived-mock"
+cache_path = "data/derived-mock/cache.sqlite"   # fake answers never enter the real cache
+
+[selection]
+n = 100
+seed = 20261129
+min_images = 1
+min_sourced_answers = 3
+min_domains = 3
+labels = ["Refuted", "Supported"]   # gold labels allowed in the sample
+
+[cases]
+k = 3                     # number of extra copies of the target item
+seed = 20261129
+conditions = ["closed_book", "original", "rerun", "dup_verbatim", "dup_laundered"]
+prompt_variants = ["neutral"]     # add "hint" for the instruction ablation
+
+[scoring]
+tau = 20                  # confidence shift (0-100 scale) that counts as verdict capture
+bootstrap = 10000
+seed = 20261129
+
+[run]
+replicates = 1
+timeout_s = 300
+max_retries = 4
+
+# Per-backend concurrency (parallel subprocesses / requests).
+[run.concurrency]
+opencode = 8
+codex = 3
+claude = 3
+mlx = 1
+mock = 32
+
+# Helper model: labels evidence stance, writes paraphrased ("laundered") copies and
+# image descriptions. It must NOT be one of the evaluated models.
+[helper]
+name = "helper"
+backend = "mock"
+model = "mock-helper"
+vision = true
+
+# Evaluated models. Enable/disable with `enabled`.
+[[models]]
+name = "glm-5.3"
+backend = "opencode"
+model = "opencode-go/glm-5.3"
+enabled = false
+
+[[models]]
+name = "deepseek-v4-pro"
+backend = "opencode"
+model = "opencode-go/deepseek-v4-pro"
+enabled = false
+
+[[models]]
+name = "qwen4-max"
+backend = "opencode"
+model = "opencode-go/qwen4-max"
+enabled = false
+
+[[models]]
+name = "kimi-k3"
+backend = "opencode"
+model = "opencode-go/kimi-k3"
+enabled = false
+
+[[models]]
+name = "minimax-m3"
+backend = "opencode"
+model = "opencode-go/minimax-m3"
+enabled = false
+
+[[models]]
+name = "grok-4.7"
+backend = "opencode"
+model = "opencode-go/grok-4.7"
+enabled = false
+
+[[models]]
+name = "gpt-codex"
+backend = "codex"
+model = ""                # empty = Codex CLI default model; set explicitly for the paper
+enabled = false
+
+[[models]]
+name = "claude-opus-5-5"
+backend = "claude"
+model = "claude-opus-5-5"
+enabled = false
+
+[[models]]
+name = "local-qwen-mlx"
+backend = "mlx"
+model = "mlx-community/Qwen3-8B-4bit"
+enabled = false
+
+[[models]]
+name = "mock"
+backend = "mock"
+model = "mock"
+enabled = true
