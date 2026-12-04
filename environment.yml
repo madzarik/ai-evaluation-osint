@@ -1,0 +1,19 @@
+name: fcr
+channels:
+  - conda-forge
+  - nodefaults
+dependencies:
+  - python=3.12
+  - pip
+  - pydantic=2.*
+  - httpx
+  - pandas
+  - numpy
+  - scipy
+  - statsmodels
+  - networkx
+  - matplotlib
+  - pytest
+  - pytest-asyncio
+  - tqdm
+  - pillow
